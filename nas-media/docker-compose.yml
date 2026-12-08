@@ -1,9 +1,9 @@
-# nas-media: todo lo que toca archivos.
-# Radarr (pelis), Sonarr (series), Bazarr (subtítulos), qBittorrent y Deluge (descargas)
-# y Cleanuparr (limpia descargas trabadas o basura).
+# nas-media: everything that touches files.
+# Radarr (movies), Sonarr (TV), Bazarr (subtitles), qBittorrent and Deluge (downloads)
+# and Cleanuparr (cleans up stalled or junk downloads).
 #
-# Va en el equipo que tiene los discos (o los monta), porque mueve los archivos.
-# Uso:  cp .env.example .env  &&  docker compose up -d
+# Runs on the machine that has (or mounts) the disks, because it moves the files.
+# Usage:  cp .env.example .env  &&  docker compose up -d
 
 x-common: &common
   restart: unless-stopped
@@ -22,12 +22,12 @@ services:
     environment: *lsio-env
     volumes:
       - ${CONFIG_ROOT}/radarr:/config
-      # Una sola carpeta para descargas y biblioteca: así funcionan los hardlinks.
+      # A single folder for downloads and library: this is what makes hardlinks work.
       - ${DATA_ROOT}:/data
     ports:
       - "7878:7878"
     extra_hosts:
-      # Para avisarle a Plex que escanee si corre en este mismo equipo: host.docker.internal:32400
+      # To tell Plex to scan when it runs on this same machine: host.docker.internal:32400
       - "host.docker.internal:host-gateway"
 
   sonarr:

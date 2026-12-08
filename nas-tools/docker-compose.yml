@@ -1,13 +1,13 @@
-# nas-tools: lo que pide, busca e invita. No toca archivos de video.
-# Seerr (pedidos), Jackett + FlareSolverr (indexers) y Wizarr (invitar amigos a Plex).
+# nas-tools: requests, searching and invites. Never touches video files.
+# Seerr (requests), Jackett + FlareSolverr (indexers) and Wizarr (invite friends to Plex).
 #
-# Uso:  cp .env.example .env  &&  docker compose up -d
+# Usage:  cp .env.example .env  &&  docker compose up -d
 
 x-common: &common
   restart: unless-stopped
   networks: [mediastack]
   extra_hosts:
-    # Para llegar a Plex si corre en este mismo equipo: host.docker.internal:32400
+    # To reach Plex when it runs on this same machine: host.docker.internal:32400
     - "host.docker.internal:host-gateway"
 
 services:
@@ -21,7 +21,7 @@ services:
       LOG_LEVEL: info
       PORT: 5055
     volumes:
-      # Seerr corre como el usuario 1000 adentro del contenedor: init.sh le da permisos.
+      # Seerr always runs as user 1000 inside the container: init.sh sets the permissions.
       - ${CONFIG_ROOT}/seerr:/app/config
     ports:
       - "5055:5055"

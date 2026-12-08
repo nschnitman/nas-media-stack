@@ -1,48 +1,48 @@
 # nas-media-stack
 
-Tu propio "Netflix casero": alguien pide una peli o serie en **Seerr** y, sin tocar nada más, aparece en **Plex** con subtítulos.
+Your own "home Netflix": someone requests a movie or show in **Seerr** and, without touching anything else, it shows up in **Plex** with subtitles.
 
-Son cuatro composes de Docker, listos para copiar y levantar:
+Four Docker Compose stacks, ready to copy and run:
 
-| Carpeta | Qué tiene | Para qué |
+| Folder | What's inside | What it's for |
 |---|---|---|
-| [`nas-media`](nas-media/) | Radarr, Sonarr, Bazarr, qBittorrent, Deluge, Cleanuparr | Descargar y ordenar los archivos |
-| [`nas-tools`](nas-tools/) | Seerr, Jackett, FlareSolverr, Wizarr | Pedir, buscar e invitar |
-| [`plex`](plex/) | Plex | Reproducir |
-| [`portainer`](portainer/) | Portainer (+ agente) | Manejar todos los contenedores desde el navegador |
+| [`nas-media`](nas-media/) | Radarr, Sonarr, Bazarr, qBittorrent, Deluge, Cleanuparr | Downloading and organizing files |
+| [`nas-tools`](nas-tools/) | Seerr, Jackett, FlareSolverr, Wizarr | Requesting, searching and inviting |
+| [`plex`](plex/) | Plex | Playback |
+| [`portainer`](portainer/) | Portainer (+ agent) | Managing every container from your browser |
 
-Podés correr todo en una sola máquina (lo más simple) o repartirlo en varias, por ejemplo un LXC para `nas-media`, otro para `nas-tools` y una VM para Plex.
+You can run everything on a single machine (simplest) or split it across several, for example one LXC for `nas-media`, another for `nas-tools` and a VM for Plex.
 
-## El flujo
+## The flow
 
 ```mermaid
 flowchart LR
-    U([Amigo]) -->|pide una peli| S[Seerr]
-    S -->|pelis| R[Radarr]
-    S -->|series| SO[Sonarr]
-    R & SO -->|buscan en| J[Jackett]
-    J -.->|si hay Cloudflare| F[FlareSolverr]
-    R & SO -->|mandan el torrent| Q[qBittorrent / Deluge]
-    Q -->|descarga en /data/torrents| D[(/data)]
-    R & SO -->|importan con hardlink a /data/media| D
-    C[Cleanuparr] -.->|saca descargas trabadas| Q
-    R & SO -->|avisan| P[Plex]
-    B[Bazarr] -->|baja subtítulos| D
-    P -->|"disponible ✔"| S
-    W[Wizarr] -->|invita amigos| P
+    U([Friend]) -->|requests a movie| S[Seerr]
+    S -->|movies| R[Radarr]
+    S -->|shows| SO[Sonarr]
+    R & SO -->|search| J[Jackett]
+    J -.->|behind Cloudflare| F[FlareSolverr]
+    R & SO -->|send the torrent| Q[qBittorrent / Deluge]
+    Q -->|downloads to /data/torrents| D[(/data)]
+    R & SO -->|hardlink into /data/media| D
+    C[Cleanuparr] -.->|removes stalled downloads| Q
+    R & SO -->|notify| P[Plex]
+    B[Bazarr] -->|fetches subtitles| D
+    P -->|"available ✔"| S
+    W[Wizarr] -->|invites friends| P
 ```
 
-## Arranque rápido (todo en una máquina)
+## Quick start (everything on one machine)
 
-Necesitás Linux con Docker y Docker Compose (un NAS, una VM, un LXC o una mini PC).
+You need Linux with Docker and Docker Compose (a NAS, a VM, an LXC or a mini PC).
 
 ```bash
-git clone <url-de-este-repo> nas-media-stack
+git clone <this-repo-url> nas-media-stack
 cd nas-media-stack
-./scripts/init.sh          # crea los .env, carpetas, permisos y la red
+./scripts/init.sh          # creates the .env files, folders, permissions and network
 ```
 
-Revisá los `.env` de `nas-media`, `nas-tools` y `plex` (rutas, PUID/PGID, zona horaria). Sacá tu `PLEX_CLAIM` de <https://www.plex.tv/claim> y pegalo en `plex/.env`. Después:
+Review the `.env` files in `nas-media`, `nas-tools` and `plex` (paths, PUID/PGID, time zone). Get your `PLEX_CLAIM` from <https://www.plex.tv/claim> and paste it into `plex/.env`. Then:
 
 ```bash
 (cd nas-media && docker compose up -d)
@@ -52,20 +52,20 @@ Revisá los `.env` de `nas-media`, `nas-tools` y `plex` (rutas, PUID/PGID, zona 
 ./scripts/check.sh
 ```
 
-Con todo arriba, seguí la guía para conectar las piezas.
+Once everything is up, follow the guide to wire the pieces together.
 
-## Guía paso a paso
+## Step-by-step guide
 
-1. [Preparar el equipo](docs/01-preparar-host.md)
-2. [Levantar los stacks](docs/02-levantar.md) (en una máquina o repartido)
-3. [Conectar todo](docs/03-conectar.md): la parte importante
-4. [Probar el flujo de punta a punta](docs/04-probar-el-flujo.md)
-5. [Problemas comunes](docs/05-problemas-comunes.md)
-6. 💡 [Tips de Nico](docs/tips-nico.md)
+1. [Prepare the machine](docs/01-prepare-host.md)
+2. [Deploy the stacks](docs/02-deploy.md) (one machine or split)
+3. [Connect everything](docs/03-connect.md): the important part
+4. [Test the flow end to end](docs/04-test-the-flow.md)
+5. [Troubleshooting](docs/05-troubleshooting.md)
+6. 💡 [Nico's tips](docs/nico-tips.md)
 
-## Puertos
+## Ports
 
-| Servicio | Stack | Puerto | URL |
+| Service | Stack | Port | URL |
 |---|---|---|---|
 | Radarr | nas-media | 7878 | `http://IP:7878` |
 | Sonarr | nas-media | 8989 | `http://IP:8989` |
@@ -75,15 +75,15 @@ Con todo arriba, seguí la guía para conectar las piezas.
 | Cleanuparr | nas-media | 11011 | `http://IP:11011` |
 | Seerr | nas-tools | 5055 | `http://IP:5055` |
 | Jackett | nas-tools | 9117 | `http://IP:9117` |
-| FlareSolverr | nas-tools | 8191 | (sin interfaz, solo API) |
+| FlareSolverr | nas-tools | 8191 | (no UI, API only) |
 | Wizarr | nas-tools | 5690 | `http://IP:5690` |
 | Plex | plex | 32400 | `http://IP:32400/web` |
 | Portainer | portainer | 9443 | `https://IP:9443` |
 
-## Qué NO tiene este repo
+## What this repo does NOT include
 
-Ningún `.env` real, ninguna API key, ningún usuario ni contraseña, ninguna IP real. Todo lo que ves en los `.env.example` y en la guía es de muestra. Las claves de cada app se generan solas la primera vez que la levantás, y las copiás a mano de una a otra siguiendo la guía.
+No real `.env`, no API keys, no users or passwords, no real IPs. Everything in the `.env.example` files and in the guide is sample data. Each app generates its own keys the first time it starts, and you copy them by hand from one app to another following the guide.
 
-## Aviso
+## Disclaimer
 
-Esto es una herramienta para organizar tu propia biblioteca. Usala con contenido que tengas derecho a descargar y compartir, y respetá las leyes de tu país.
+This is a tool to organize your own library. Use it with content you have the right to download and share, and follow the laws of your country.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Chequea que cada servicio responda en su puerto.
-# Uso:  ./scripts/check.sh                       (todo en este equipo)
-#       MEDIA_HOST=192.168.1.20 TOOLS_HOST=192.168.1.21 PLEX_HOST=192.168.1.22 ./scripts/check.sh
+# Checks that every service answers on its port.
+# Usage:  ./scripts/check.sh                       (everything on this machine)
+#         MEDIA_HOST=192.168.1.20 TOOLS_HOST=192.168.1.21 PLEX_HOST=192.168.1.22 ./scripts/check.sh
 MEDIA_HOST="${MEDIA_HOST:-localhost}"
 TOOLS_HOST="${TOOLS_HOST:-localhost}"
 PLEX_HOST="${PLEX_HOST:-localhost}"
@@ -14,7 +14,7 @@ check() {
   if [[ "$code" =~ ^(200|301|302|303|307|401)$ ]]; then
     printf '  ✔ %-13s %s\n' "$name" "$url"
   else
-    printf '  ✘ %-13s %s  (respuesta: %s)\n' "$name" "$url" "${code:-sin respuesta}"
+    printf '  ✘ %-13s %s  (response: %s)\n' "$name" "$url" "${code:-none}"
     FAIL=1
   fi
 }
@@ -38,9 +38,9 @@ check portainer    "https://$PORTAINER_HOST:9443"
 
 echo
 if [ "$FAIL" -eq 0 ]; then
-  echo "Todo responde."
+  echo "Everything is up."
 else
-  echo "Algo no responde. Mirá los logs:   docker logs --tail 50 <contenedor>"
-  echo "Y si quedó caído:                 docker ps -a --filter status=exited"
+  echo "Something is not answering. Check the logs:  docker logs --tail 50 <container>"
+  echo "And whether it stopped:                      docker ps -a --filter status=exited"
 fi
 exit "$FAIL"

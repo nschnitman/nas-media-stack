@@ -1,8 +1,8 @@
-# Agente de Portainer: va en cada equipo extra (por ejemplo el de nas-tools si está separado).
-# Uso:  docker compose -f agent.compose.yml up -d
-# Después, en Portainer: Environments → Add environment → Docker Standalone → Agent → IP-del-equipo:9001
+# Portainer agent: runs on every extra machine (for example the nas-tools one, if it is separate).
+# Usage:  docker compose -f agent.compose.yml up -d
+# Then, in Portainer: Environments → Add environment → Docker Standalone → Agent → MACHINE-IP:9001
 #
-# Usá la misma versión mayor que tu Portainer (mirala abajo a la izquierda en la web).
+# Use the same major version as your Portainer (shown at the bottom left of the web UI).
 
 services:
   portainer_agent:

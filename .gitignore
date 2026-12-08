@@ -1,4 +1,4 @@
-# Nunca subir secretos ni datos de las apps
+# Never commit secrets or app data
 .env
 *.env
 !.env.example

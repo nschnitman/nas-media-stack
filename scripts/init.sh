@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Prepara el equipo para levantar el stack:
-#   - crea los .env a partir de los .env.example (si no existen)
-#   - crea la red de Docker "mediastack"
-#   - crea las carpetas de config y la estructura de /data
-#   - deja los permisos bien (PUID/PGID, y uid 1000 para Seerr)
+# Prepares the machine to run the stack:
+#   - creates the .env files from .env.example (if they don't exist)
+#   - creates the "mediastack" Docker network
+#   - creates the config folders and the /data layout
+#   - sets the right permissions (PUID/PGID, and uid 1000 for Seerr)
 #
-# Uso:  ./scripts/init.sh                      (todo en este equipo: nas-media, nas-tools y plex)
-#       ./scripts/init.sh nas-media plex       (solo algunos, si los repartís en varios equipos)
+# Usage:  ./scripts/init.sh                      (everything on this machine: nas-media, nas-tools and plex)
+#         ./scripts/init.sh nas-media plex       (only some, if you split them across machines)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -23,24 +23,24 @@ declare -A APPS=(
 )
 
 for stack in "${STACKS[@]}"; do
-  [ -n "${APPS[$stack]+x}" ] || { echo "Stack desconocido: $stack (usá nas-media, nas-tools o plex)"; exit 1; }
+  [ -n "${APPS[$stack]+x}" ] || { echo "Unknown stack: $stack (use nas-media, nas-tools or plex)"; exit 1; }
   dir="$ROOT/$stack"
   if [ ! -f "$dir/.env" ]; then
     cp "$dir/.env.example" "$dir/.env"
-    echo "✔ Creado $stack/.env (revisalo antes de levantar)"
+    echo "✔ Created $stack/.env (review it before starting)"
   fi
 done
 
-# Red compartida (solo se usa si varios stacks corren en el mismo equipo)
+# Shared network (only used when several stacks run on the same machine)
 if ! docker network inspect mediastack >/dev/null 2>&1; then
   docker network create mediastack >/dev/null
-  echo "✔ Red mediastack creada"
+  echo "✔ Network mediastack created"
 else
-  echo "✔ Red mediastack ya existía"
+  echo "✔ Network mediastack already exists"
 fi
 
 for stack in "${STACKS[@]}"; do
-  # Cada stack lee su propio .env (así no se mezclan valores entre stacks)
+  # Each stack reads its own .env (so values don't leak between stacks)
   (
     set -a
     # shellcheck disable=SC1090
@@ -54,7 +54,7 @@ for stack in "${STACKS[@]}"; do
     done
 
     if [ "$stack" = "nas-media" ]; then
-      # Una sola carpeta para descargas y biblioteca: así funcionan los hardlinks.
+      # A single folder for downloads and library: this is what makes hardlinks work.
       $SUDO mkdir -p \
         "$DATA_ROOT/torrents/movies" \
         "$DATA_ROOT/torrents/tv" \
@@ -67,20 +67,20 @@ for stack in "${STACKS[@]}"; do
     if [ "$stack" = "plex" ]; then
       $SUDO mkdir -p "$PLEX_TRANSCODE_DIR"
       $SUDO chown "$PUID:$PGID" "$PLEX_TRANSCODE_DIR"
-      [ -d "$DATA_ROOT/media" ] || echo "  ⚠ No existe $DATA_ROOT/media: si Plex va en otro equipo, montá la biblioteca ahí (ver docs/02-levantar.md)"
+      [ -d "$DATA_ROOT/media" ] || echo "  ⚠ $DATA_ROOT/media does not exist: if Plex runs on another machine, mount the library there (see docs/02-deploy.md)"
     fi
 
     if [ "$stack" = "nas-tools" ]; then
-      # Seerr corre siempre como uid 1000 adentro del contenedor.
+      # Seerr always runs as uid 1000 inside the container.
       $SUDO chown -R 1000:1000 "$CONFIG_ROOT/seerr"
     fi
   )
 done
 
 echo
-echo "Listo. Ahora levantá cada stack:"
+echo "Done. Now start each stack:"
 for stack in "${STACKS[@]}"; do
   echo "  (cd $stack && docker compose up -d)"
 done
-echo "  (cd portainer && docker compose up -d)   # en un solo equipo"
-echo "Y después: ./scripts/check.sh"
+echo "  (cd portainer && docker compose up -d)   # on one machine only"
+echo "Then run: ./scripts/check.sh"

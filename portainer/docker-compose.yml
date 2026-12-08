@@ -1,8 +1,8 @@
-# Portainer: ver y manejar todos los contenedores desde el navegador.
-# Levantalo en UN solo equipo. En los demás equipos, levantá solo el agente (agent.compose.yml)
-# y agregalos desde Portainer como "Environments".
+# Portainer: see and manage every container from your browser.
+# Run it on ONE machine only. On the other machines, run just the agent (agent.compose.yml)
+# and add them from Portainer as "Environments".
 #
-# Uso:  docker compose up -d    (no necesita .env)
+# Usage:  docker compose up -d    (no .env needed)
 
 services:
   portainer:
