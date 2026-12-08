@@ -1,0 +1,25 @@
+# Plex: el que reproduce. Puede ir en el mismo equipo o en otro con mejor CPU/GPU.
+# Uso:  cp .env.example .env  &&  docker compose up -d
+
+services:
+  plex:
+    image: lscr.io/linuxserver/plex:latest
+    container_name: plex
+    restart: unless-stopped
+    # Modo host: Plex se descubre solo en la red local y no hay que pelear con puertos.
+    network_mode: host
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+      VERSION: docker
+      # Token de 4 minutos de https://www.plex.tv/claim (solo hace falta la primera vez).
+      PLEX_CLAIM: ${PLEX_CLAIM}
+    volumes:
+      - ${CONFIG_ROOT}/plex:/config
+      # Plex solo necesita la biblioteca, no las descargas.
+      - ${DATA_ROOT}/media:/data/media
+      - ${PLEX_TRANSCODE_DIR}:/transcode
+    # Transcodificación por hardware (Intel/AMD). Descomentá si tu host tiene /dev/dri y Plex Pass.
+    # devices:
+    #   - /dev/dri:/dev/dri

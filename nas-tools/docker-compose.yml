@@ -1,0 +1,70 @@
+# nas-tools: lo que pide, busca e invita. No toca archivos de video.
+# Seerr (pedidos), Jackett + FlareSolverr (indexers) y Wizarr (invitar amigos a Plex).
+#
+# Uso:  cp .env.example .env  &&  docker compose up -d
+
+x-common: &common
+  restart: unless-stopped
+  networks: [mediastack]
+  extra_hosts:
+    # Para llegar a Plex si corre en este mismo equipo: host.docker.internal:32400
+    - "host.docker.internal:host-gateway"
+
+services:
+  seerr:
+    <<: *common
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: seerr
+    init: true
+    environment:
+      TZ: ${TZ}
+      LOG_LEVEL: info
+      PORT: 5055
+    volumes:
+      # Seerr corre como el usuario 1000 adentro del contenedor: init.sh le da permisos.
+      - ${CONFIG_ROOT}/seerr:/app/config
+    ports:
+      - "5055:5055"
+
+  jackett:
+    <<: *common
+    image: lscr.io/linuxserver/jackett:latest
+    container_name: jackett
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+      AUTO_UPDATE: "true"
+    volumes:
+      - ${CONFIG_ROOT}/jackett:/config
+    ports:
+      - "9117:9117"
+
+  flaresolverr:
+    <<: *common
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    environment:
+      LOG_LEVEL: info
+      TZ: ${TZ}
+    ports:
+      - "8191:8191"
+
+  wizarr:
+    <<: *common
+    image: ghcr.io/wizarrrr/wizarr:latest
+    container_name: wizarr
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+      DISABLE_BUILTIN_AUTH: "false"
+    volumes:
+      - ${CONFIG_ROOT}/wizarr:/data/database
+    ports:
+      - "5690:5690"
+
+networks:
+  mediastack:
+    name: mediastack
+    external: true

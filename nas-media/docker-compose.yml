@@ -1,0 +1,103 @@
+# nas-media: todo lo que toca archivos.
+# Radarr (pelis), Sonarr (series), Bazarr (subtítulos), qBittorrent y Deluge (descargas)
+# y Cleanuparr (limpia descargas trabadas o basura).
+#
+# Va en el equipo que tiene los discos (o los monta), porque mueve los archivos.
+# Uso:  cp .env.example .env  &&  docker compose up -d
+
+x-common: &common
+  restart: unless-stopped
+  networks: [mediastack]
+
+x-linuxserver-env: &lsio-env
+  PUID: ${PUID}
+  PGID: ${PGID}
+  TZ: ${TZ}
+
+services:
+  radarr:
+    <<: *common
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    environment: *lsio-env
+    volumes:
+      - ${CONFIG_ROOT}/radarr:/config
+      # Una sola carpeta para descargas y biblioteca: así funcionan los hardlinks.
+      - ${DATA_ROOT}:/data
+    ports:
+      - "7878:7878"
+    extra_hosts:
+      # Para avisarle a Plex que escanee si corre en este mismo equipo: host.docker.internal:32400
+      - "host.docker.internal:host-gateway"
+
+  sonarr:
+    <<: *common
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    environment: *lsio-env
+    volumes:
+      - ${CONFIG_ROOT}/sonarr:/config
+      - ${DATA_ROOT}:/data
+    ports:
+      - "8989:8989"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  bazarr:
+    <<: *common
+    image: lscr.io/linuxserver/bazarr:latest
+    container_name: bazarr
+    environment: *lsio-env
+    volumes:
+      - ${CONFIG_ROOT}/bazarr:/config
+      - ${DATA_ROOT}:/data
+    ports:
+      - "6767:6767"
+
+  qbittorrent:
+    <<: *common
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    environment:
+      <<: *lsio-env
+      WEBUI_PORT: 8080
+      TORRENTING_PORT: ${QBIT_TORRENT_PORT}
+    volumes:
+      - ${CONFIG_ROOT}/qbittorrent:/config
+      - ${DATA_ROOT}:/data
+    ports:
+      - "8080:8080"
+      - "${QBIT_TORRENT_PORT}:${QBIT_TORRENT_PORT}"
+      - "${QBIT_TORRENT_PORT}:${QBIT_TORRENT_PORT}/udp"
+
+  deluge:
+    <<: *common
+    image: lscr.io/linuxserver/deluge:latest
+    container_name: deluge
+    environment:
+      <<: *lsio-env
+      DELUGE_LOGLEVEL: error
+    volumes:
+      - ${CONFIG_ROOT}/deluge:/config
+      - ${DATA_ROOT}:/data
+    ports:
+      - "8112:8112"
+      - "${DELUGE_TORRENT_PORT}:${DELUGE_TORRENT_PORT}"
+      - "${DELUGE_TORRENT_PORT}:${DELUGE_TORRENT_PORT}/udp"
+
+  cleanuparr:
+    <<: *common
+    image: ghcr.io/cleanuparr/cleanuparr:latest
+    container_name: cleanuparr
+    environment:
+      <<: *lsio-env
+      UMASK: "022"
+    volumes:
+      - ${CONFIG_ROOT}/cleanuparr:/config
+    ports:
+      - "11011:11011"
+
+networks:
+  mediastack:
+    name: mediastack
+    external: true
